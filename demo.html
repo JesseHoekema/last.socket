@@ -5,343 +5,94 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Last.fm WebSocket Test</title>
+    <title>Last.fm Demo</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
             padding: 20px;
         }
-
-        .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            max-width: 600px;
-            width: 100%;
-            padding: 40px;
-        }
-
-        h1 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 28px;
-        }
-
-        .subtitle {
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 14px;
-        }
-
-        .input-group {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        input {
-            flex: 1;
-            padding: 12px 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
+        
+        input, button {
+            padding: 10px;
+            margin: 5px;
             font-size: 16px;
-            transition: border-color 0.3s;
         }
-
-        input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
+        
         button {
-            padding: 12px 24px;
-            background: #667eea;
+            background: #007cba;
             color: white;
             border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: 600;
             cursor: pointer;
-            transition: background 0.3s;
         }
-
-        button:hover {
-            background: #5568d3;
+        
+        #status {
+            margin: 20px 0;
+            font-weight: bold;
         }
-
-        button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-
-        .status {
-            padding: 12px 16px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        .status.disconnected {
-            background: #fee;
-            color: #c33;
-        }
-
-        .status.connected {
-            background: #efe;
-            color: #3c3;
-        }
-
-        .status.listening {
-            background: #eef;
-            color: #33c;
-        }
-
-        .now-playing {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 15px;
-            padding: 30px;
-            color: white;
-            margin-top: 20px;
+        
+        #track {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 20px 0;
             display: none;
-        }
-
-        .now-playing.visible {
-            display: block;
-            animation: fadeIn 0.5s;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .track-info {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
-
-        .album-art {
-            width: 120px;
-            height: 120px;
-            border-radius: 10px;
-            object-fit: cover;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        }
-
-        .track-details {
-            flex: 1;
-        }
-
-        .track-name {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .artist-name {
-            font-size: 18px;
-            opacity: 0.9;
-            margin-bottom: 4px;
-        }
-
-        .album-name {
-            font-size: 14px;
-            opacity: 0.7;
-        }
-
-        .badge {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            margin-top: 10px;
-        }
-
-        .logs {
-            background: #f5f5f5;
-            border-radius: 10px;
-            padding: 16px;
-            margin-top: 20px;
-            max-height: 200px;
-            overflow-y: auto;
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-        }
-
-        .log-entry {
-            margin-bottom: 8px;
-            color: #666;
-        }
-
-        .log-entry .timestamp {
-            color: #999;
-            margin-right: 8px;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🎵 Last.fm Now Playing</h1>
-        <p class="subtitle">Connect to WebSocket server and track Last.fm activity</p>
-
-        <div id="status" class="status disconnected">
-            ⚫ Disconnected
-        </div>
-
-        <div class="input-group">
-            <input 
-                type="text" 
-                id="username" 
-                placeholder="Enter Last.fm username"
-                value="jessehoekema"
-            >
-            <button id="connectBtn" onclick="connect()">Connect</button>
-        </div>
-
-        <div id="nowPlaying" class="now-playing">
-            <div class="track-info">
-                <img id="albumArt" class="album-art" src="" alt="Album art">
-                <div class="track-details">
-                    <div class="track-name" id="trackName">-</div>
-                    <div class="artist-name" id="artistName">-</div>
-                    <div class="album-name" id="albumName">-</div>
-                    <span id="nowPlayingBadge" class="badge">● Now Playing</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="logs" id="logs"></div>
+    <h1>Last.fm Demo</h1>
+    
+    <input type="text" id="username" placeholder="Last.fm username" value="jessehoekema">
+    <button onclick="connect()">Connect</button>
+    
+    <div id="status">Disconnected</div>
+    
+    <div id="track">
+        <h3 id="trackName">-</h3>
+        <p>by <span id="artistName">-</span></p>
+        <p id="albumName">-</p>
     </div>
 
     <script>
         let ws = null;
 
-        function addLog(message) {
-            const logs = document.getElementById('logs');
-            const timestamp = new Date().toLocaleTimeString();
-            const entry = document.createElement('div');
-            entry.className = 'log-entry';
-            entry.innerHTML = `<span class="timestamp">[${timestamp}]</span>${message}`;
-            logs.appendChild(entry);
-            logs.scrollTop = logs.scrollHeight;
-        }
-
-        function updateStatus(status, text) {
-            const statusEl = document.getElementById('status');
-            statusEl.className = `status ${status}`;
-            statusEl.innerHTML = text;
-        }
-
-        function updateNowPlaying(track) {
-            const nowPlaying = document.getElementById('nowPlaying');
-            const albumArt = document.getElementById('albumArt');
-            const trackName = document.getElementById('trackName');
-            const artistName = document.getElementById('artistName');
-            const albumName = document.getElementById('albumName');
-            const badge = document.getElementById('nowPlayingBadge');
-
-            if (track.image) {
-                albumArt.src = track.image;
-            } else {
-                albumArt.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect fill="%23ddd" width="120" height="120"/><text x="50%" y="50%" text-anchor="middle" dy=".3em" fill="%23999" font-size="40">♪</text></svg>';
-            }
-
-            trackName.textContent = track.name;
-            artistName.textContent = track.artist;
-            albumName.textContent = track.album || 'Unknown Album';
-
-            if (track.nowplaying) {
-                badge.style.display = 'inline-block';
-            } else {
-                badge.style.display = 'none';
-            }
-
-            nowPlaying.classList.add('visible');
-        }
-
         function connect() {
             const username = document.getElementById('username').value.trim();
-            const connectBtn = document.getElementById('connectBtn');
-
+            
             if (!username) {
-                alert('Please enter a Last.fm username');
+                alert('Please enter a username');
                 return;
             }
 
-            if (ws && ws.readyState === WebSocket.OPEN) {
-                ws.close();
-                connectBtn.textContent = 'Connect';
-                updateStatus('disconnected', '⚫ Disconnected');
-                return;
-            }
-
-            addLog('Connecting to WebSocket server...');
+            document.getElementById('status').textContent = 'Connecting...';
+            
             ws = new WebSocket('ws://localhost:8080');
 
             ws.onopen = () => {
-                addLog('✓ Connected to server');
-                updateStatus('connected', '🟢 Connected');
-                connectBtn.textContent = 'Disconnect';
-
-                // Send username
+                document.getElementById('status').textContent = 'Connected';
                 ws.send(JSON.stringify({
                     type: 'set_username',
                     username: username
                 }));
-                addLog(`Listening for ${username}'s tracks...`);
             };
 
             ws.onmessage = (event) => {
                 const data = JSON.parse(event.data);
                 
-                if (data.type === 'connected') {
-                    addLog(data.message);
-                } else if (data.type === 'username_set') {
-                    updateStatus('listening', `🎧 Listening to ${data.username}`);
-                    addLog(`Now tracking ${data.username}`);
-                } else if (data.type === 'track_update') {
+                if (data.type === 'track_update') {
                     const track = data.data;
-                    const status = track.nowplaying ? 'Now Playing' : 'Last Played';
-                    addLog(`${status}: ${track.artist} - ${track.name}`);
-                    updateNowPlaying(track);
-                } else if (data.type === 'error') {
-                    addLog(`⚠ Error: ${data.message}`);
+                    document.getElementById('trackName').textContent = track.name;
+                    document.getElementById('artistName').textContent = track.artist;
+                    document.getElementById('albumName').textContent = track.album || 'Unknown Album';
+                    document.getElementById('track').style.display = 'block';
                 }
             };
 
-            ws.onerror = (error) => {
-                addLog('⚠ WebSocket error occurred');
-                console.error('WebSocket error:', error);
-            };
-
             ws.onclose = () => {
-                addLog('✗ Disconnected from server');
-                updateStatus('disconnected', '⚫ Disconnected');
-                connectBtn.textContent = 'Connect';
-                ws = null;
+                document.getElementById('status').textContent = 'Disconnected';
             };
         }
-
-        // Allow Enter key to connect
-        document.getElementById('username').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                connect();
-            }
-        });
     </script>
 </body>
 </html>

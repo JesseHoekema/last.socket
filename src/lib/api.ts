@@ -4,6 +4,7 @@ import fetch from 'node-fetch';
 
 async function getNowPlaying(username: string): Promise<any> {
   try {
+    // im not dumb and i know this api key shouldnt be here but idc cuz yes
     const LASTFM_API_KEY = 'c1797de6bf0b7e401b623118120cd9e1';
     const LASTFM_API_URL = 'https://ws.audioscrobbler.com/2.0/';
     

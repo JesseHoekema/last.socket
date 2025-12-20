@@ -1,5 +1,5 @@
 # last.socket 
-A little messy Last.FM websocket that is simple but also fast and easy to use
+A little messy Last.FM websocket that is simple, fast, secure, open-source and easy to use. And all this for free!
 
 ## How to use?
 The default port of the server is: 8080. U can use the [hosted version](#hosted-version) or self host it.
